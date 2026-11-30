@@ -32,5 +32,43 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('edit_faq_header').value = this.dataset.faqId || '';
         });
     });
+ const editButtons = document.querySelectorAll('.edit-team-btn');
 
+    editButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const data = this.dataset;
+
+            document.getElementById('edit_id').value = data.id;
+            document.getElementById('edit_first_name').value = data.firstName;
+            document.getElementById('edit_last_name').value = data.lastName;
+            document.getElementById('edit_email').value = data.email;
+            document.getElementById('edit_position').value = data.position;
+            document.getElementById('edit_city').value = data.city;
+            document.getElementById('edit_birth_date').value = data.birthDate;
+            document.getElementById('edit_hire_date').value = data.hireDate;
+            document.getElementById('edit_status').value = data.status;
+            document.getElementById('edit_bio').value = data.bio;
+
+            let socialLinks = {};
+
+            try {
+                socialLinks = JSON.parse(data.socialLinks || '{}');
+            } catch (error) {
+                console.error('Invalid social links data:', error);
+            }
+
+            document.getElementById('edit_telegram').value =
+                socialLinks.telegram || '';
+
+            document.getElementById('edit_instagram').value =
+                socialLinks.instagram || '';
+
+            document.getElementById('edit_linkedin').value =
+                socialLinks.linkedin || '';
+
+        });
+
+    });
 });
