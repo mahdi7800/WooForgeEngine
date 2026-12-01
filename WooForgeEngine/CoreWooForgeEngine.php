@@ -34,6 +34,7 @@ Class CoreWooForgeEngine {
     public function loadEntities(): void{
         require_once WOOEN_PLUGIN_DIR . 'AutoLoadWooForgeEngine.php';
         require_once WOOEN_PLUGIN_DIR . '_inc/theme-setup/wooen-theme-setup.php';
+        require_once WOOEN_PLUGIN_DIR . '_inc/config/WooenConfig.php';
         include_once WOOEN_PLUGIN_DIR . 'lib/jdf.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/meta-box/wooen-meta-box.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/function/wooen-contact-us.php';
