@@ -6,6 +6,7 @@ class TeamOur extends CRUD
     private wpdb $db;
     private string $table_team_our;
     private string $message =' ';
+    protected array $positions = [];
 
     public function __construct(){
         global $wpdb;
@@ -20,18 +21,34 @@ class TeamOur extends CRUD
             if (!isset($_POST['_nonce_tns_setting_teamOur']) || !wp_verify_nonce($_POST['_nonce_tns_setting_teamOur'], '_nonce_tns_setting_teamOur')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed while creating the FAQ question and answer!</p></div>';
             } else {
-                $data = [
-                    'first_name' => '',
-                    'last_name' => '',
-                    'email' => '',
-                    'bio' => '',
-                    'birth_date' => '',
-                    'hire_date' => '',
-                    'city' => '',
-                    'social_links' => [],
-                    'position' => ''
+                $first_name = isset($_POST['first_name']) ? sanitize_text_field(wp_unslash($_POST['first_name'])) : '';
+                $last_name = isset($_POST['last_name']) ? sanitize_text_field(wp_unslash($_POST['last_name'])) : '';
+                $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';;
+                $bio = isset($_POST['bio']) ? sanitize_textarea_field(wp_unslash($_POST['bio'])) : '';
+                $birth_day = isset($_POST['birth_date']) ? sanitize_text_field(wp_unslash($_POST['birth_date'])) : '';
+                $hire_date = isset($_POST['hire_date']) ? sanitize_text_field(wp_unslash($_POST['hire_date'])) : '';
+                $city = isset($_POST['city']) ? sanitize_text_field(wp_unslash($_POST['city'])) : '';
+                $social_links = [
+                    'telegram'  => sanitize_text_field($_POST['telegram-f'] ?? ''),
+                    'instagram' => sanitize_text_field($_POST['instagram-f'] ?? ''),
+                    'linkedin'  => sanitize_text_field($_POST['linkedin-f'] ?? ''),
                 ];
-                $format = ['%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s'];
+                $position = isset($_POST['position']) ? filter_var(wp_unslash($_POST['position']), FILTER_VALIDATE_INT) : false;
+
+                $status = isset($_POST['status']) ? filter_var(wp_unslash($_POST['status']), FILTER_VALIDATE_INT) : false;
+                $data = [
+                    'first_name' => $first_name,
+                    'last_name' => $last_name,
+                    'email' => $email,
+                    'bio' => $bio,
+                    'birth_date' =>$birth_day,
+                    'hire_date' =>$hire_date,
+                    'city' => $city,
+                    'social_links' => $social_links,
+                    'position' => $position,
+                    'status' => $status
+                ];
+                $format = ['%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d',];
                 $table = $this->table_team_our;
                 $stmt = $this->db->insert($table, $data, $format);
                 if ($this->setLocale() === 'fa_IR') {
@@ -100,6 +117,15 @@ class TeamOur extends CRUD
     public function gat_message(): string
     {
       return $this->message;
+    }
+
+    public function wooen_set_positions(array $positions): void
+    {
+        $this->positions = $positions;
+    }
+    public function wooen_get_positions(): array
+    {
+        return $this->positions;
     }
 
 }
