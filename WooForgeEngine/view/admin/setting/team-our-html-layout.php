@@ -1,10 +1,10 @@
 <?php
+
+use config\WooenConfig;
+
 $team = new TeamOur();
 $team->wooen_handle_admin_actions();
 $stmt= $team->wooen_select();
-echo '<pre>';
-var_dump($stmt);
-echo '</pre>';
 $message = $team->gat_message();
 $count = $team->wooen_team_our_count();
 $counter = 1;
@@ -27,6 +27,7 @@ $counter = 1;
         </div>
 
         <div class="uk-card uk-card-default uk-card-small uk-border-rounded">
+
             <div class="uk-flex uk-flex-middle uk-flex-center uk-padding-small">
 
                 <div class="uk-margin-small-right">
@@ -41,11 +42,20 @@ $counter = 1;
                     <div class="uk-text-bold uk-text-large uk-margin-remove">
                         <?php echo esc_html($count); ?>
                     </div>
+                    <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addTeamModal">
+
+                        + افزودن اعضای تیم
+
+                    </button>
                 </div>
 
             </div>
-        </div>
 
+        </div>
     </div>
 
 
@@ -187,7 +197,28 @@ $counter = 1;
                                     <i class="fas fa-trash"></i>
                                 </a>
 
+                                <!-- Edit -->
+                                <button
+                                        type="button"
+                                        class="btn btn-light btn-round mb-0 edit-team-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editTeamModal"
+                                        data-id="<?php echo esc_attr($user['id']); ?>"
+                                        data-first-name="<?php echo esc_attr($user['first_name']); ?>"
+                                        data-last-name="<?php echo esc_attr($user['last_name']); ?>"
+                                        data-email="<?php echo esc_attr($user['email']); ?>"
+                                        data-bio="<?php echo esc_attr($user['bio']); ?>"
+                                        data-birth-date="<?php echo esc_attr($user['birth_date']); ?>"
+                                        data-hire-date="<?php echo esc_attr($user['hire_date']); ?>"
+                                        data-city="<?php echo esc_attr($user['city']); ?>"
+                                        data-position="<?php echo esc_attr($user['position']); ?>"
+                                        data-status="<?php echo esc_attr($user['status']); ?>"
+                                        data-social-links="<?php echo esc_attr(wp_json_encode($user['social_links'] ?? [])); ?>"
+                                        title="ویرایش عضو تیم">
 
+                                    <i class="fas fa-edit"></i>
+
+                                </button>
 
                                     <?php
                                     wp_nonce_field(
@@ -243,6 +274,477 @@ $counter = 1;
             </tbody>
 
         </table>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     Add Team Member Modal
+========================================================= -->
+
+<div
+        class="modal fade"
+        id="addTeamModal"
+        tabindex="-1"
+        aria-labelledby="addTeamModalLabel"
+        aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="addTeamModalLabel">
+                    افزودن عضو جدید تیم
+                </h5>
+
+                <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="بستن">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <div class="alert alert-primary">
+
+                        <h6 class="alert-heading">
+                            راهنمای عنوان سمت شغلی
+                        </h6>
+                        <small>
+                            <strong>راهنمای کد سمت شغلی:</strong><br>
+                            <?php
+                            $team->wooen_set_positions(WooenConfig::$team_positions);
+                            $positions = $team->wooen_get_positions();
+                            if (is_array($positions) && count($positions) > 0) :
+                                 foreach ($positions as $key => $value) : ?>
+                            <code><?php echo $key; ?></code> : <?php echo $value; ?><br>
+                            <?php endforeach;?>
+                            <?php else : ?>
+                                <div class="alert alert-danger">اریه رو کامل کنید</div>
+                            <?php endif; ?>
+                        </small>
+                    </div>
+                </div>
+                <form method="post">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">نام</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="first_name"
+                                    placeholder="نام عضو تیم"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">نام خانوادگی</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="last_name"
+                                    placeholder="نام خانوادگی عضو تیم"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">ایمیل</label>
+
+                            <input
+                                    type="email"
+                                    class="form-control"
+                                    name="email"
+                                    placeholder="example@email.com"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">سمت شغلی</label>
+
+                            <input
+                                    type="number"
+                                    class="form-control"
+                                    name="position"
+                                    placeholder="مثلاً مدیر فنی"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">شهر</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="city"
+                                    placeholder="شهر محل سکونت">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">تاریخ تولد</label>
+
+                            <input
+                                    type="date"
+                                    class="form-control"
+                                    name="birth_date">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">تاریخ استخدام</label>
+
+                            <input
+                                    type="date"
+                                    class="form-control"
+                                    name="hire_date">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">وضعیت همکاری</label>
+
+                            <select class="form-select" name="status">
+                                <option value="1" selected>مشغول به کار</option>
+                                <option value="0">ترک کار</option>
+                            </select>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label">بیوگرافی</label>
+
+                            <textarea
+                                    class="form-control"
+                                    name="bio"
+                                    rows="3"
+                                    placeholder="توضیحات کوتاه درباره عضو تیم"></textarea>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <h6 class="fw-bold mt-2">شبکه‌های اجتماعی</h6>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">تلگرام</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="social_links[telegram]"
+                                    placeholder="https://t.me/username">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">اینستاگرام</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="social_links[instagram]"
+                                    placeholder="https://instagram.com/username">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">لینکدین</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="social_links[linkedin]"
+                                    placeholder="https://linkedin.com/in/username">
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <?php
+                        wp_nonce_field(
+                            'wooen_insert_team_member',
+                            'wooen_insert_team_member_nonce'
+                        );
+                        ?>
+
+                        <button
+                                type="submit"
+                                name="wooen_insert_team_member"
+                                class="btn btn-primary">
+
+                            افزودن عضو تیم
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- =========================================================
+     Edit Team Member Modal
+========================================================= -->
+
+<div
+        class="modal fade"
+        id="editTeamModal"
+        tabindex="-1"
+        aria-labelledby="editTeamModalLabel"
+        aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="editTeamModalLabel">
+                    ویرایش اطلاعات عضو تیم
+                </h5>
+
+                <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="بستن">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form method="post">
+
+                    <input
+                            type="hidden"
+                            name="edit_id"
+                            id="edit_id">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">نام</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="edit_first_name"
+                                    id="edit_first_name"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">نام خانوادگی</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="edit_last_name"
+                                    id="edit_last_name"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">ایمیل</label>
+
+                            <input
+                                    type="email"
+                                    class="form-control"
+                                    name="edit_email"
+                                    id="edit_email"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">سمت شغلی</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="edit_position"
+                                    id="edit_position"
+                                    required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">شهر</label>
+
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    name="edit_city"
+                                    id="edit_city">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">تاریخ تولد</label>
+
+                            <input
+                                    type="date"
+                                    class="form-control"
+                                    name="edit_birth_date"
+                                    id="edit_birth_date">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">تاریخ استخدام</label>
+
+                            <input
+                                    type="date"
+                                    class="form-control"
+                                    name="edit_hire_date"
+                                    id="edit_hire_date">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">وضعیت همکاری</label>
+
+                            <select
+                                    class="form-select"
+                                    name="edit_status"
+                                    id="edit_status">
+
+                                <option value="1">مشغول به کار</option>
+                                <option value="0">ترک کار</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label">بیوگرافی</label>
+
+                            <textarea
+                                    class="form-control"
+                                    name="edit_bio"
+                                    id="edit_bio"
+                                    rows="3"></textarea>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <h6 class="fw-bold mt-2">شبکه‌های اجتماعی</h6>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">تلگرام</label>
+
+                            <input
+                                    type="url"
+                                    class="form-control"
+                                    name="edit_social_links[telegram]"
+                                    id="edit_telegram">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">اینستاگرام</label>
+
+                            <input
+                                    type="url"
+                                    class="form-control"
+                                    name="edit_social_links[instagram]"
+                                    id="edit_instagram">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">لینکدین</label>
+
+                            <input
+                                    type="url"
+                                    class="form-control"
+                                    name="edit_social_links[linkedin]"
+                                    id="edit_linkedin">
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <?php
+                        wp_nonce_field(
+                            'wooen_update_team_member',
+                            'wooen_update_team_member_nonce'
+                        );
+                        ?>
+
+                        <button
+                                type="submit"
+                                name="wooen_update_team_member"
+                                class="btn btn-primary">
+
+                            ذخیره تغییرات
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
 
     </div>
 
