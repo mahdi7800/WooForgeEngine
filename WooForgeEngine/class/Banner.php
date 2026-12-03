@@ -4,7 +4,7 @@
  * Handles banner management for WooForge Engine.
  *
  * مدیریت بنرها در افزونه WooForge Engine.
- *
+ * @version 2.0.0
  * This class is responsible for:
  * - Creating new banners.
  * - Updating existing banners.
@@ -98,28 +98,30 @@ class Banner extends  CRUD
             if (!isset($_POST['_nonce_tns_setting_banner']) || !wp_verify_nonce($_POST['_nonce_tns_setting_banner'], '_nonce_tns_setting_banner')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed!</p></div>';
             } else {
-                $link_url =$_POST['tns_link'];
-                $link = filter_var($link_url , FILTER_SANITIZE_URL);
-                $link_url  = esc_url_raw($link_url );
-                $data = [
-                    'image_url'=>esc_url_raw($_POST['tns_image']) ,
-                    'title'=> sanitize_text_field($_POST['tns_title']),
-                    'link_url'=>$link_url ,
-                ];
-                $format = ['%s' , '%s' , '%s'];
-                $stmt = $this->db->insert($this->table,$data,$format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
+                try {
+                    $link_url = $_POST['tns_link'];
+                    $link = filter_var($link_url, FILTER_SANITIZE_URL);
+                    $link_url = esc_url_raw($link_url);
+                    $data = [
+                        'image_url' => esc_url_raw($_POST['tns_image']),
+                        'title' => sanitize_text_field($_POST['tns_title']),
+                        'link_url' => $link_url,
+                    ];
+                    $format = ['%s', '%s', '%s'];
+                    $stmt = $this->db->insert($this->table, $data, $format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database insert failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>بنر با موفقیت ذخیره شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ذخیره بنر ناموفق بود!</p></div>';
-                    }
-                }else {
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>Banner saved successfully!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to save the banner!</p></div>';
                     }
+                }
+                catch (Throwable $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ذخیره بنر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to save the banner!</p></div>';
                 }
             }
         }
@@ -145,28 +147,38 @@ class Banner extends  CRUD
             if (!isset($_POST['_nonce_tns_edit_banner']) || !wp_verify_nonce($_POST['_nonce_tns_edit_banner'], '_nonce_tns_edit_banner')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed!</p></div>';
             } else {
-                $id = intval($_POST['edit_id']);
-                $data = [
-                    'image_url' => esc_url_raw($_POST['edit_image']),
-                    'title' => sanitize_text_field($_POST['edit_title']),
-                    'link_url' => esc_url_raw($_POST['edit_link']),
-                ];
-                $where = ['id' => $id];
-                $format = ['%s' , '%s' , '%s'];
-                $where_format = ['%d'];
-                $stmt = $this->db->update($this->table, $data, $where , $format, $where_format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
+                try {
+                    $id = intval($_POST['edit_id']);
+                    if ($id === false || $id <= 0) {
+                        throw new InvalidArgumentException('Invalid banner ID!');
+                    }
+                    $data = [
+                        'image_url' => esc_url_raw($_POST['edit_image']),
+                        'title' => sanitize_text_field($_POST['edit_title']),
+                        'link_url' => esc_url_raw($_POST['edit_link']),
+                    ];
+                    $where = ['id' => $id];
+                    $format = ['%s', '%s', '%s'];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->update($this->table, $data, $where, $format, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database update failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>بنر با موفقیت ویرایش شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ویرایش بنر ناموفق بود!</p></div>';
-                    }
-                }else{
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>Banner updated successfully!</p></div>';
-                    }else{
-                        $this->message = '<div class="notice notice-success is-dismissible"><p>Failed to update the banner!</p></div>';
                     }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه بنر نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid banner ID!</p></div>';
+                }
+                catch (RuntimeException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ویرایش بنر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to update the banner!</p></div>';
                 }
             }
         }
@@ -190,22 +202,35 @@ class Banner extends  CRUD
         // TODO: Implement wooen_delete() method.
         if ($_SERVER['REQUEST_METHOD'] == 'GET'){
             if (isset($_GET['action']) && $_GET['action']=='delete' && isset($_GET['id'])){
-                $banner_id = intval($_GET['id']);
-                $where = [ 'id'=>$banner_id ];
-                $where_format = ['%d'];
-                $stmt = $this->db->delete($this->table,$where,$where_format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
-                        $this->message = '<div class="notice notice-success is-dismissible"><p>بنر با موفقیت ویرایش شد!</p></div>';
+                try {
+                    $banner_id = intval($_GET['id']);
+                    if ($banner_id === false || $banner_id <= 0) {
+                        throw new InvalidArgumentException('Invalid banner ID!');
+                    }
+                    $where = ['id' => $banner_id];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->delete($this->table, $where, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database delete failed: ' . $this->db->last_error);
+                    }
+                    if ($stmt === 0) {
+                        throw new RuntimeException('Banner not found!');
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>بنر با موفقیت حذف شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ویرایش بنر ناموفق بود!</p></div>';
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>Banner deleted successfully!</p></div>';
                     }
-                }else{
-                    if ($stmt) {
-                        $this->message = '<div class="notice notice-success is-dismissible"><p>Banner updated successfully!</p></div>';
-                    }else {
-                        $this->message = '<div class="notice notice-success is-dismissible"><p>Failed to update the banner!</p></div>';
-                    }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه بنر نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid banner ID!</p></div>';
+                }
+                catch (RuntimeException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>حذف بنر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to delete the banner!</p></div>';
                 }
             }
 
