@@ -4,7 +4,7 @@
  * Handles FAQ management for WooForge Engine.
  *
  * مدیریت سوالات متداول (FAQ) در افزونه WooForge Engine.
- *
+ * @version 2.0.0
  * This class is responsible for:
  * - Creating FAQ headers.
  * - Creating FAQ questions and answers.
@@ -126,29 +126,42 @@ class Faq extends CRUD
             if (!isset($_POST['_nonce_tns_edit_faq']) || !wp_verify_nonce($_POST['_nonce_tns_edit_faq'], '_nonce_tns_edit_faq')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed while updating the FAQ!</p></div>';
             } else {
-                $id = intval($_POST['faq_header_id_update']);
-                $id_D = intval($_POST['edit_id']);
-                $data =[
-                    'faq_question' => sanitize_text_field($_POST['faq-question-update']),
-                    'faq_answer' => wp_kses_post($_POST['faq-answer-update']),
-                    'faq_ID'=>$id
-                ];
-                $where= ['ID'=>$id_D];
-                $format = ['%s','%s','%d'];
-                $where_format = ['%d'];
-                $stmt = $this->db->update($this->table_detail,$data,$where,$format,$where_format);
-                if ($this->setLocale() ==='fa_IR') {
-                    if ($stmt !== false) {
+                try {
+                    $id = intval($_POST['faq_header_id_update']);
+                    if ($id === false || $id <= 0) {
+                        throw new InvalidArgumentException('Invalid FAQ header ID!');
+                    }
+                    $id_D = intval($_POST['edit_id']);
+                    if ($id_D === false || $id_D <= 0) {
+                        throw new InvalidArgumentException('Invalid FAQ detail ID!');
+                    }
+                    $data = [
+                        'faq_question' => sanitize_text_field($_POST['faq-question-update']),
+                        'faq_answer' => wp_kses_post($_POST['faq-answer-update']),
+                        'faq_ID' => $id
+                    ];
+                    $where = ['ID' => $id_D];
+                    $format = ['%s', '%s', '%d'];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->update($this->table_detail, $data, $where, $format, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database update failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>سؤال و پاسخ متداول با موفقیت ویرایش شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ویرایش سؤال و پاسخ متداول ناموفق بود!</p></div>';
-                    }
-                }else {
-                    if ($stmt !== false) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ question and answer updated successfully!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to update the FAQ question and answer!</p></div>';
                     }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه سؤال یا دسته‌بندی نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid FAQ or category ID!</p></div>';
+                }
+                catch (RuntimeException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ویرایش سؤال و پاسخ متداول ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to update the FAQ question and answer!</p></div>';
                 }
             }
         }
@@ -233,21 +246,28 @@ class Faq extends CRUD
             if (!isset($_POST['_nonce_tnm_setting_faq']) || !wp_verify_nonce($_POST['_nonce_tnm_setting_faq'], '_nonce_tnm_setting_faq')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed while creating the FAQ header!</p></div>';
             } else {
-                $data = ['header' => sanitize_text_field($_POST['tnm-headers'])];
-                $format = ['%s'];
-                $stmt = $this->db->insert($this->table, $data, $format);
-                if ($this->setLocale() ==='fa_IR') {
-                    if ($stmt !== false) {
+                try {
+                    $data = ['header' => sanitize_text_field($_POST['tnm-headers'])];
+                    $format = ['%s'];
+                    $stmt = $this->db->insert($this->table, $data, $format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database insert failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>سربرگ سؤالات متداول با موفقیت ایجاد شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ایجاد سربرگ سؤالات متداول ناموفق بود!</p></div>';
-                    }
-                }else{
-                    if ($stmt !== false){
                         $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ header created successfully!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to create the FAQ header!</p></div>';
                     }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>عنوان سربرگ سؤالات متداول نمی‌تواند خالی باشد!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>FAQ header cannot be empty!</p></div>';
+                }
+                catch (RuntimeException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ایجاد سربرگ سؤالات متداول ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to create the FAQ header!</p></div>';
                 }
             }
         }
@@ -272,30 +292,36 @@ class Faq extends CRUD
             if (!isset($_POST['_nonce_tnm_setting_faq_details']) || !wp_verify_nonce($_POST['_nonce_tnm_setting_faq_details'], '_nonce_tnm_setting_faq_details')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed while creating the FAQ question and answer!</p></div>';
             } else {
-                $faq_id = isset($_POST['faq_header_id']) ? intval($_POST['faq_header_id']) : 0;
-                if($faq_id > 0) {
-                    $data = [
-                        'faq_question' => sanitize_text_field($_POST['faq-question']),
-                        'faq_answer' => wp_kses_post($_POST['faq-answer']),
-                        'faq_id' => $faq_id
-                    ];
-                    $format = ['%s','%s','%d'];
-                    $stmt = $this->db->insert($this->table_detail, $data, $format);
-                    if ($this->setLocale() ==='fa_IR') {
-                        if ($stmt !== false) {
-                            $this->message = '<div class="notice notice-success is-dismissible"><p>سؤال و پاسخ متداول با موفقیت ایجاد شد!</p></div>';
-                        } else {
-                            $this->message = '<div class="notice notice-error is-dismissible"><p>ایجاد سؤال و پاسخ متداول ناموفق بود!</p></div>';
-                        }
-                    }else {
-                        if ($stmt !== false) {
-                            $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ question and answer created successfully!</p></div>';
-                        } else {
-                            $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to create the FAQ question and answer!</p></div>';
-                        }
+                try {
+                    $faq_id = isset($_POST['faq_header_id']) ? intval($_POST['faq_header_id']) : 0;
+                    if ($faq_id === false || $faq_id <= 0) {
+                        throw new InvalidArgumentException('Invalid FAQ header ID!');
                     }
-                } else {
-                    $this->message = '<div class="notice notice-error is-dismissible"><p>Please select an FAQ header first!</p></div>';
+                        $data = [
+                            'faq_question' => sanitize_text_field($_POST['faq-question']),
+                            'faq_answer' => wp_kses_post($_POST['faq-answer']),
+                            'faq_id' => $faq_id
+                        ];
+                        $format = ['%s', '%s', '%d'];
+                        $stmt = $this->db->insert($this->table_detail, $data, $format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database insert failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>سؤال و پاسخ متداول با موفقیت ایجاد شد!</p></div>';
+                    } else {
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ question and answer created successfully!</p></div>';
+                    }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه سربرگ یا اطلاعات سؤال و پاسخ نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid FAQ header ID, question or answer!</p></div>';
+                }
+                catch (RuntimeException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ایجاد سؤال و پاسخ متداول ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to create the FAQ question and answer!</p></div>';
                 }
             }
         }
@@ -317,22 +343,38 @@ class Faq extends CRUD
     private function delete_faq_headers(): void {
         if ($_SERVER['REQUEST_METHOD'] == 'GET') {
             if(isset($_GET['action']) && $_GET['action']=='delete_header' && isset($_GET['id'])){
-                $ID = intval($_GET['id']);
-                $where = ['ID' => $ID];
-                $where_format = ['%d'];
-                $stmt = $this->db->delete($this->table,$where, $where_format);
-                if ($this->setLocale() ==='fa_IR') {
-                    if ($stmt !== false) {
-                        $message = '<div class="notice notice-success is-dismissible"><p>سربرگ سؤالات متداول با موفقیت حذف شد!</p></div>';
-                    } else {
-                        $message = '<div class="notice notice-error is-dismissible"><p>حذف سربرگ سؤالات متداول ناموفق بود!</p></div>';
+                try {
+                    $ID = intval($_GET['id']);
+                    if ($ID === 0 || $ID <= 0) {
+                        throw new InvalidArgumentException('Invalid FAQ header ID!');
                     }
-                }else {
-                    if ($stmt !== false) {
-                        $message = '<div class="notice notice-success is-dismissible"><p>FAQ header deleted successfully!</p></div>';
-                    } else {
-                        $message = '<div class="notice notice-error is-dismissible"><p>Failed to delete the FAQ header!</p></div>';
+                    $where = ['ID' => $ID];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->delete($this->table, $where, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database delete failed: ' . $this->db->last_error);
                     }
+                    if ($stmt === 0) {
+                        throw new RuntimeException('FAQ header not found!');
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>سربرگ سؤالات متداول با موفقیت حذف شد!</p></div>';
+                    } else {
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ header deleted successfully!</p></div>';
+                    }
+                }
+                catch (InvalidArgumentException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه سربرگ سؤالات متداول نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid FAQ header ID!</p></div>';
+
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>حذف سربرگ سؤالات متداول ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to delete the FAQ header!</p></div>';
                 }
             }
         }
@@ -354,22 +396,38 @@ class Faq extends CRUD
     private function delete_faq_details(): void {
         if ($_SERVER['REQUEST_METHOD'] == 'GET'){
             if(isset($_GET['action']) && $_GET['action']=='delete_detail' && isset($_GET['id'])){
-                $ID = intval($_GET['id']);
-                $where = ['ID'=>$ID];
-                $where_format = ['%d'];
-                $stmt = $this->db->delete($this->table_detail,$where ,$where_format);
-                if ($this->setLocale() ==='fa_IR') {
-                    if ($stmt !== false) {
+                try {
+                    $ID = intval($_GET['id']);
+                    if ($ID === 0 || $ID <= 0) {
+                        throw new InvalidArgumentException('Invalid FAQ header ID!');
+                    }
+                    $where = ['ID' => $ID];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->delete($this->table_detail, $where, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database delete failed: ' . $this->db->last_error);
+                    }
+                    if ($stmt === 0) {
+                        throw new RuntimeException('FAQ header not found!');
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>سؤال و پاسخ متداول با موفقیت حذف شدند!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>حذف سؤال و پاسخ متداول ناموفق بود!</p></div>';
+                        $this->message = '<div class="notice notice-success is-dismissible"><p>FAQ question and answer deleted successfully!</p></div>';
                     }
-                }else {
-                    if ($stmt !== false) {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>FAQ question and answer deleted successfully!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to delete the FAQ question and answer!</p></div>';
-                    }
+                }
+                catch (InvalidArgumentException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه سؤال و پاسخ متداول نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid FAQ detail ID!</p></div>';
+
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>حذف سؤال و پاسخ متداول ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to delete the FAQ question and answer!</p></div>';
                 }
             }
         }
