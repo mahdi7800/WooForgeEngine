@@ -144,15 +144,6 @@ function wooen_register_menu(): void
             'shw_wishlist_setting_list_layout'
         );
         */
-
-        add_submenu_page(
-            'setting_shop',
-            'مدیریت تیم ما',
-            'مدیریت تیم ما',
-            'manage_options',
-            'setting_shop_tab_ten',
-            'setting_shop_layout'
-        );
     }else{
         add_menu_page(
             'Theme Settings',
@@ -275,14 +266,7 @@ function wooen_register_menu(): void
 //        'shw_wishlist_setting_list_layout',
 //        ''
 //    );
-        add_submenu_page(
-            'setting_shop',
-            'مدیریت تیم ما',
-            'مدیریت تیم ما',
-            'manage_options',
-            'setting_shop_tab_ten',
-            'setting_shop_layout'
-        );
+
     }
 
 
@@ -392,9 +376,7 @@ function setting_shop_layout()
                     </a>
 
                 <?php endif; ?>
-                <a href="?page=setting_shop_tab_ten" class="nav-tab <?php echo $tab === 'tab_ten' ? 'nav-tab-active' : ''; ?>"
-                >مدیریت تیم ما
-                </a>
+
             </h1>
         <?php else : ?>
             <h1 class="nav-tab-wrapper">
@@ -442,11 +424,6 @@ function setting_shop_layout()
                         SMS Settings
                     </a>
                 <?php endif; ?>
-
-                <a href="?page=setting_shop_tab_ten"
-                   class="nav-tab <?php echo $tab === 'tab_ten' ? 'nav-tab-active' : ''; ?>">
-                    Our Team Management
-                </a>
 
             </h1>
 <?php endif; ?>
@@ -572,10 +549,6 @@ function tnm_setting_notice_html_layout(): void
     require_once WOOEN_PLUGIN_DIR . 'view/admin/setting/notice-setting-html-layout.php';
 }
 
-function tnm_team_our_html_layout(): void
-{
-    require_once WOOEN_PLUGIN_DIR . 'view/admin/setting/team-our-html-layout.php';
-}
 
 
 function shw_info_setup_theme(): void
