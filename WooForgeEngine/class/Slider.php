@@ -3,6 +3,7 @@
  * Handles slider management for WooForge Engine.
  *
  * مدیریت اسلایدرها در افزونه WooForge Engine.
+ * @version 2.0.0
  *
  * This class is responsible for:
  * - Creating new sliders.
@@ -89,30 +90,39 @@ class Slider extends CRUD
             if (!isset($_POST['_nonce_wooen_edit_slider']) || !wp_verify_nonce($_POST['_nonce_wooen_edit_slider'], '_nonce_wooen_edit_slider')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Security validation failed!</p></div>';
             } else {
+                try {
+                    $link = filter_var($_POST['tns_link'], FILTER_SANITIZE_URL);
+                    $link = esc_url_raw($link);
+                    $data = [
+                        'top_title' => sanitize_text_field($_POST['tns_top_title']),
+                        'main_title' => sanitize_text_field($_POST['tns_main_title']),
+                        'sub_title' => sanitize_text_field($_POST['tns_sub_title']),
+                        'p_thumbnail' => $link,
+                        'p_image' => sanitize_text_field($_POST['tns_images']),
+                    ];
+                    $format = ['%s', '%s', '%s', '%s', '%s'];
+                    $stmt = $this->db->insert($this->table, $data, $format);
 
-                $link = filter_var($_POST['tns_link'], FILTER_SANITIZE_URL);
-                $link = esc_url_raw($link);
-                $data = [
-                    'top_title'   => sanitize_text_field($_POST['tns_top_title']),
-                    'main_title'  => sanitize_text_field($_POST['tns_main_title']),
-                    'sub_title'   => sanitize_text_field($_POST['tns_sub_title']),
-                    'p_thumbnail' => $link,
-                    'p_image'     => sanitize_text_field($_POST['tns_images']),
-                ];
-                $format = ['%s','%s','%s','%s','%s'];
-                $stmt = $this->db->insert($this->table, $data, $format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database insert failed: ' . $this->db->last_error);
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>تنظیمات با موفقیت ذخیره شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ذخیره اسلایدر ناموفق بود!</p></div>';
-                    }
-                }else {
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>Settings saved successfully!</p></div>';
-                    }else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to save the slider!</p></div>';
                     }
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ذخیره اسلایدر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to save the slider!</p></div>';
+
+                }
+                catch (Throwable $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>خطای غیرمنتظره‌ای رخ داد!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>An unexpected error occurred!</p></div>';
                 }
             }
         }
@@ -137,33 +147,51 @@ class Slider extends CRUD
             if (!isset($_POST['_nonce_wooen_edit_slider']) || !wp_verify_nonce($_POST['_nonce_wooen_edit_slider'], '_nonce_wooen_edit_slider')) {
                 $this->message = '<div class="notice notice-error is-dismissible"><p>Validation failed while editing!</p></div>';
             } else {
-                $id = intval($_POST['edit_id']);
-                $link = filter_var($_POST['edit_tns_link'], FILTER_SANITIZE_URL);
-                $link = esc_url_raw($link);
-                $data = [
-                    'top_title'   => sanitize_text_field($_POST['edit_tns_top_title']),
-                    'main_title'  => sanitize_text_field($_POST['edit_tns_main_title']),
-                    'sub_title'   => sanitize_text_field($_POST['edit_tns_sub_title']),
-                    'p_thumbnail' => $link,
-                    'p_image'     => sanitize_text_field($_POST['edit_tns_images']),
-                ];
-                $format = ['%s','%s','%s','%s','%s'];
-                $where_format = ['%d'];
-                $stmt = $this->db->update($this->table, $data, ['id' => $id],$format , $where_format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
+                try {
+                    $id = intval($_POST['edit_id']);
+                    $link = filter_var($_POST['edit_tns_link'], FILTER_SANITIZE_URL);
+                    $link = esc_url_raw($link);
+                    $data = [
+                        'top_title' => sanitize_text_field($_POST['edit_tns_top_title']),
+                        'main_title' => sanitize_text_field($_POST['edit_tns_main_title']),
+                        'sub_title' => sanitize_text_field($_POST['edit_tns_sub_title']),
+                        'p_thumbnail' => $link,
+                        'p_image' => sanitize_text_field($_POST['edit_tns_images']),
+                    ];
+                    $format = ['%s', '%s', '%s', '%s', '%s'];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->update($this->table, $data, ['id' => $id], $format, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException(
+                            'Database update failed: ' . $this->db->last_error
+                        );
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>تغییرات با موفقیت ذخیره شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>ویرایش اسلایدر ناموفق بود!</p></div>';
-                    }
-                }else {
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>Changes saved successfully!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to update the slider!</p></div>';
                     }
                 }
+                catch (InvalidArgumentException $e) {
 
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه اسلایدر نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid slider ID!</p></div>';
+
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>ویرایش اسلایدر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to update the slider!</p></div>';
+
+                }
+                catch (Throwable $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>خطای غیرمنتظره‌ای رخ داد!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>An unexpected error occurred!</p></div>';
+                }
             }
         }
     }
@@ -186,22 +214,37 @@ class Slider extends CRUD
         // TODO: Implement wooen_delete() method.
         if ($_SERVER['REQUEST_METHOD'] == 'GET') {
             if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['ID'])) {
-                $slider_id = intval($_GET['ID']);
-                $where = ['id' => $slider_id];
-                $where_format = ['%d'];
-                $stmt = $this->db->delete($this->table, $where, $where_format);
-                if ($this->setLocale() ==='fa_IR'){
-                    if ($stmt) {
+                try {
+                    $slider_id = intval($_GET['ID']);
+                    $where = ['id' => $slider_id];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->delete($this->table, $where, $where_format);
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database delete failed: ' . $this->db->last_error);
+                    }
+                    if ($stmt === 0) {
+                        throw new RuntimeException('Slider not found!');
+                    }
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>اسلایدر انتخاب‌شده با موفقیت حذف شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>حذف اسلایدر ناموفق بود!</p></div>';
-                    }
-                }else {
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>The selected slider has been deleted!</p></div>';
-                    } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to delete the slider!</p></div>';
                     }
+                }
+                catch (InvalidArgumentException $e) {
+                    $this->message = $this->setLocale() === 'fa_IR' ? '<div class="notice notice-error is-dismissible"><p>شناسه اسلایدر نامعتبر است!</p></div>' : '<div class="notice notice-error is-dismissible"><p>Invalid slider ID!</p></div>';
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>حذف اسلایدر ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to delete the slider!</p></div>';
+
+                }
+                catch (Throwable $e) {
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>خطای غیرمنتظره‌ای رخ داد!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>An unexpected error occurred!</p></div>';
                 }
             }
         }
