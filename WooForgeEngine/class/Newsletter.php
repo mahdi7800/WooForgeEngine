@@ -12,6 +12,7 @@
  * - Sending new post notifications to active subscribers.
  *
  * @package WooForgeEngine
+ * @version 2.0.0
  */
 
 class Newsletter extends CRUD
@@ -183,22 +184,48 @@ class Newsletter extends CRUD
         // TODO: Implement wooen_delete() method.
         if ($_SERVER['REQUEST_METHOD'] == 'GET'){
             if (isset($_GET['action']) && $_GET['action']=='delete' && isset($_GET['id'])){
-                $user_id = intval($_GET['id']);
-                $where = ['ID' => $user_id];
-                $where_format = ['%d'];
-                $stmt = $this->db->delete($this->table,$where,$where_format);
-                if ($this->setLocale() ==='fa_IR') {
-                    if ($stmt) {
+                try {
+                    $user_id = intval($_GET['id']);
+                    if ($user_id === false || $user_id <= 0) {
+                        throw new InvalidArgumentException('Invalid subscriber ID!');
+                    }
+                    $where = ['ID' => $user_id];
+                    $where_format = ['%d'];
+                    $stmt = $this->db->delete($this->table, $where, $where_format);
+
+                    if ($stmt === false) {
+                        throw new RuntimeException('Database delete failed: ' . $this->db->last_error);
+                    }
+
+                    if ($stmt === 0) {
+                        throw new RuntimeException('Subscriber not found!');
+                    }
+
+                    if ($this->setLocale() === 'fa_IR') {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>مشترک خبرنامه با موفقیت حذف شد!</p></div>';
                     } else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>حذف مشترک خبرنامه ناموفق بود!</p></div>';
-                    }
-                }else{
-                    if ($stmt) {
                         $this->message = '<div class="notice notice-success is-dismissible"><p>Newsletter subscriber deleted successfully!</p></div>';
-                    }else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to delete the newsletter subscriber!</p></div>';
                     }
+                }
+                catch (InvalidArgumentException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>شناسه مشترک خبرنامه نامعتبر است!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Invalid subscriber ID!</p></div>';
+
+                }
+                catch (RuntimeException $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>حذف مشترک خبرنامه ناموفق بود!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>Failed to delete the newsletter subscriber!</p></div>';
+
+                }
+                catch (Throwable $e) {
+
+                    $this->message = $this->setLocale() === 'fa_IR'
+                        ? '<div class="notice notice-error is-dismissible"><p>خطای غیرمنتظره‌ای رخ داد!</p></div>'
+                        : '<div class="notice notice-error is-dismissible"><p>An unexpected error occurred!</p></div>';
                 }
             }
         }
@@ -220,26 +247,40 @@ class Newsletter extends CRUD
              if(!isset($_POST['newsletter_nonce']) || !wp_verify_nonce($_POST['newsletter_nonce'], 'wooen_update_newsletter_status')) {
                  $this->message = '<div class="notice notice-error is-dismissible"><p>Validation failed while editing!</p></div>';
              }else{
-                 $user_id = intval($_POST['newsletter_id']);
-                 $status = isset($_POST['newsletter_status']) ? 1 : 0;
-                 $data = ['status'=>$status];
-                 $format = ['%d'];
-                 $where = ['ID' => $user_id];
-                 $where_format = ['%d'];
-                $stmt = $this->db->update($this->table,$data,$where,$format,$where_format);
-                 if ($this->setLocale() ==='fa_IR'){
-                     if ($stmt) {
-                         $this->message = '<div class="notice notice-success is-dismissible"><p>وضعیت خبرنامه با موفقیت به‌روزرسانی شد!</p></div>';
-                     } else {
-                         $this->message = '<div class="notice notice-error is-dismissible"><p>به‌روزرسانی وضعیت خبرنامه ناموفق بود!</p></div>';
+                 try {
+                     $user_id = intval($_POST['newsletter_id']);
+                     if ($user_id === false || $user_id <= 0) {
+                         throw new InvalidArgumentException('Invalid newsletter ID!');
                      }
-                 }else{
-                    if ($stmt) {
-                        $this->message = '<div class="notice notice-success is-dismissible"><p>Newsletter status updated successfully!</p></div>';
-                    }else {
-                        $this->message = '<div class="notice notice-error is-dismissible"><p>Failed to update the newsletter status!</p></div>';
-                    }
-                }
+                     $status = isset($_POST['newsletter_status']) ? 1 : 0;
+                     $data = ['status' => $status];
+                     $format = ['%d'];
+                     $where = ['ID' => $user_id];
+                     $where_format = ['%d'];
+                     $stmt = $this->db->update($this->table, $data, $where, $format, $where_format);
+                     if ($stmt === false) {
+                         throw new RuntimeException('Database update failed: ' . $this->db->last_error);
+                     }
+                     if ($stmt >= 0) {
+                         if ($this->setLocale() === 'fa_IR') {
+                             $this->message = '<div class="notice notice-success is-dismissible"><p>وضعیت خبرنامه با موفقیت به‌روزرسانی شد!</p></div>';
+                         } else {
+                             $this->message = '<div class="notice notice-success is-dismissible"><p>Newsletter status updated successfully!</p></div>';
+                         }
+                     }
+                 }
+                 catch (InvalidArgumentException $e) {
+                     $this->message = $this->setLocale() === 'fa_IR'
+                         ? '<div class="notice notice-error is-dismissible"><p>شناسه مشترک خبرنامه نامعتبر است!</p></div>'
+                         : '<div class="notice notice-error is-dismissible"><p>Invalid newsletter ID!</p></div>';
+
+                 }
+                 catch (RuntimeException $e) {
+
+                     $this->message = $this->setLocale() === 'fa_IR'
+                         ? '<div class="notice notice-error is-dismissible"><p>به‌روزرسانی وضعیت خبرنامه ناموفق بود!</p></div>'
+                         : '<div class="notice notice-error is-dismissible"><p>Failed to update the newsletter status!</p></div>';
+                 }
              }
          }
 
