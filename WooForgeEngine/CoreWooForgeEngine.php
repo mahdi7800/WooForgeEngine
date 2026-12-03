@@ -67,4 +67,4 @@ new Banner();
 new Slider();
 new Faq();
 new Wishlist();
-new TeamOur();
+
