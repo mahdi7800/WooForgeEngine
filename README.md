@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  **A Modular WordPress Plugin for Modern Website Functionality**
+**Version:** 2.0.0  
+**A modular WordPress plugin for reusable website functionality and WooCommerce utilities.*
 </p>
 
 <p align="center">
@@ -28,151 +29,264 @@
 
 ## Overview
 
-**WooForge Engine** is a modular, object-oriented WordPress plugin designed to provide reusable functionality for custom WordPress themes and websites.
+**WooForgeEngine** is a modular WordPress plugin that provides reusable website functionality through object-oriented classes and helper utilities.
 
-It brings together user authentication, AJAX-powered features, website management tools, communication features, and WooCommerce-related utilities in one organized plugin.
+The plugin includes user authentication, newsletter subscriptions, contact forms, slider and banner management, FAQs, product wishlists, notifications, and WooCommerce-related utilities. Many front-end interactions are handled through the WordPress AJAX API, allowing a theme to provide its own presentation layer.
 
-WooForge Engine focuses on functionality rather than presentation. Your theme remains responsible for HTML structure, CSS styling, and the user interface, while the plugin handles the underlying logic and interactions.
+## Features in Version 2.0.0
 
-## Features
+### User Authentication
 
-### 1. User Management
-- User login with email or username
-- User registration
-- Password recovery and password changes
+- User login with username or email and password
+- WordPress user registration
+- Password recovery by email
+- Password changes using a recovery token
 - Random password generation
-- SMS verification codes
-- Optional phone-number registration
+- Optional SMS verification-code workflows when enabled in the plugin settings
 
-### 2. AJAX & Communication
-- AJAX-powered form submissions
-- Contact form functionality
-- Newsletter subscriptions
-- New post email notifications
-- Custom AJAX response messages
+### Newsletter and User Communication
 
-### 3. Website Management
-- Banner management
-- Slider management
-- FAQ management
-- Admin settings
-- Dashboard widgets and notifications
+- AJAX-based newsletter subscriptions
+- Duplicate email checking
+- Subscriber activation and deactivation
+- A post-publish hook intended to email active subscribers
+- Contact form processing and email delivery through `wp_mail()`
+- SMTP settings page and a dedicated PHPMailer configuration class
 
-### 4. WooCommerce Integration
-- Product wishlist
-- Product discount calculations
-- Custom product price output
-- Product stock labels
-- Product discount labels
+### Content Management
 
-### 5. Additional Utilities
-- Post bookmarking
-- Persian and Gregorian date support
+- Create, update, delete, and retrieve sliders
+- Create, update, delete, and retrieve banners
+- Manage FAQ headers, questions, and answers
+- Notification module and notification retrieval methods
+
+### User Interaction
+
+- Add and remove products from a wishlist
+- Retrieve the current user's wishlist and wishlist item count
+- Bookmark posts and maintain a bookmark counter
+
+### Website Settings
+
+- General plugin settings
+- SMTP settings
+- Contact details and working hours
+- Social media profiles
+- SMS provider settings
+- Feature toggles for modules such as the newsletter and wishlist
+
+### Helper Utilities
+
+- Gregorian and Jalali date conversion
 - Relative time formatting
-- SMTP configuration
-- SMS gateway integration
+- Estimated post reading time
+- Post view tracking
+- Google Search referral tracking
+- Post excerpt and message truncation
+- Username, display name, and token generation
+- Age calculation and full-name formatting
 
-## Architecture
+### WooCommerce Utilities
 
-WooForge Engine follows an object-oriented and modular architecture.
+- Product discount percentage calculation
+- Product price output
+- Out-of-stock label output
+- Discount and special-sale label output
 
-Each feature is organized into separate classes and components to make the code easier to maintain, reuse, and extend.
+> WooCommerce-specific methods require WooCommerce to be active and the `WC_Product` class to be available.
+
+## Project Structure
 
 ```text
 WooForgeEngine/
-│
+├── CoreWooForgeEngine.php
+├── AutoLoadWooForgeEngine.php
 ├── _inc/
+│   ├── assets/
+│   ├── db/
 │   ├── function/
 │   ├── meta-box/
 │   ├── setting/
 │   ├── theme-setup/
 │   └── widget/
-│
 ├── assets/
 │   ├── admin/
 │   └── front/
-│
 ├── class/
+│   ├── Auth.php
+│   ├── Banner.php
+│   ├── CRUD.php
+│   ├── Email.php
+│   ├── Faq.php
+│   ├── Newsletter.php
+│   ├── Notification.php
+│   ├── SendEmail.php
+│   ├── Slider.php
+│   ├── Sms.php
+│   ├── Validation.php
+│   ├── Wishlist.php
+│   └── nav_walker/
 ├── helper/
+│   ├── GoogleReferer.php
+│   ├── PostExcerpt.php
+│   ├── PostView.php
+│   └── ReadPost.php
 ├── lib/
+│   └── jdf.php
 ├── trait/
+│   ├── LocaleTrait.php
+│   └── SecurityTrait.php
 ├── utility/
-├── view/
-│   ├── admin/
-│   └── front/
-│
-├── AutoLoadWooForgeEngine.php
-└── CoreWooForgeEngine.php
+│   └── utility.php
+└── view/
+    └── admin/
+        ├── setting/
+        └── widget/
 ```
+
+## Architecture
+
+- `CoreWooForgeEngine.php` is the plugin entry point. It defines plugin paths, loads core files, and registers the main WordPress hooks.
+- `AutoLoadWooForgeEngine.php` automatically loads classes from the `class`, `helper`, `utility`, and `trait` directories.
+- The abstract `CRUD` class provides a shared structure for administrative insert, update, delete, and select operations.
+- `SecurityTrait` and `LocaleTrait` provide reusable request-security and locale-related functionality.
+- Front-end JavaScript sends AJAX requests to WordPress `admin-ajax.php`.
+- Admin views are stored in `view/admin`, while CSS and JavaScript assets are stored in `assets`.
 
 ## Requirements
 
-| Requirement | Version |
-|---|---|
-| PHP | 8.0 or higher |
-| WordPress | WordPress installation |
-| WooCommerce | Required for WooCommerce-specific features |
-
-**Note:** WooCommerce is not required for the plugin's general WordPress functionality. It is only needed when using WooCommerce-specific features.
+- WordPress
+- PHP 8.0 or later
+- MySQL or MariaDB supported by the installed WordPress version
+- WooCommerce is required only for WooCommerce-specific product utilities
+- PHP `cURL` is required for SMS gateway communication
+- PHP `mbstring` is required by some text-processing helpers
 
 ## Installation
 
 1. Download or clone this repository.
-2. Locate the plugin directory containing `CoreWooForgeEngine.php`.
-3. Place that directory inside `wp-content/plugins/`.
-4. Open your WordPress dashboard.
-5. Navigate to **Plugins**.
-6. Activate **WooForge Engine**.
+2. Place the `WooForgeEngine` directory in:
+
+```text
+wp-content/plugins/
+```
+
+3. Open the WordPress admin dashboard.
+4. Go to **Plugins** and activate **WooForge Engine**.
+5. During activation, the plugin creates its required database tables using `dbDelta()`.
+6. Configure the plugin settings required by your website.
+
+## Initial Configuration
+
+After activation, open the plugin settings in the WordPress dashboard and configure the modules you plan to use:
+
+- SMTP configuration fields for outgoing email setup
+- Contact information and social media profiles
+- Newsletter settings and activation
+- SMS provider credentials and SMS registration settings
+- General options for features such as the wishlist
+
+The current `Sms` class contains integrations for `melipayamak` and `sms_ir`. SMS functionality requires the PHP `cURL` extension and valid provider credentials.
 
 ## Theme Integration
 
-WooForge Engine is designed to work alongside custom WordPress themes.
+Some front-end features are connected through HTML selectors and JavaScript. The file `assets/front/js/ajax.js` detects the required IDs and classes and submits requests through the WordPress AJAX API.
 
-Your theme controls the markup and styling, while the plugin provides the functionality and interactions.
+The plugin localizes the following JavaScript values:
 
-For example, a theme can provide a newsletter form using the following selectors:
+- `ajax.ajaxurl`: the `admin-ajax.php` URL
+- `ajax._nonce`: the nonce used by front-end requests
 
-| Element | Selector |
+### Newsletter Form Example
+
+```html
+<form id="wooen-plugin-newsletter">
+    <input
+        type="email"
+        id="wooen-input-email-newsletter"
+        placeholder="Email address"
+        required
+    >
+
+    <button type="submit" id="btn_newsletter">
+        <span>Subscribe</span>
+    </button>
+</form>
+```
+
+For the contact form, use the form ID `wooen-plugin-contact-us` and the following field classes:
+
+- `wooen-input-email-contact-us`
+- `wooen-input-name-contact-us`
+- `wooen-input-phone-contact-us`
+- `wooen-input-subject-contact-us`
+- `wooen-input-message-contact-us`
+
+The contact form submit button is identified by `wooen-btn-contact-us`.
+
+**Note:** The front-end integrations described above use HTML selectors and AJAX requests; they do not depend on shortcodes.
+
+## Public Methods
+
+### Module Data Retrieval
+
+| Class | Method | Description |
+|---|---|---|
+| `Banner` | `wooen_get_banner_to_front()` | Retrieves the latest three banners |
+| `Slider` | `wooen_get_slider_to_front()` | Retrieves slider data for the front end |
+| `Faq` | `wooen_get_faq_to_front()` | Retrieves FAQ data |
+| `Wishlist` | `wooen_get_user_wishlist()` | Retrieves the current user's wishlist |
+| `Wishlist` | `wooen_get_user_count_wishlist()` | Returns the wishlist item count |
+| `Notification` | `wooen_select_front()` | Retrieves notifications |
+| `Notification` | `wooen_notification_count()` | Returns the notification count |
+
+Example:
+
+```php
+$banner = new Banner();
+$banners = $banner->wooen_get_banner_to_front();
+```
+
+### Utility Methods
+
+The following methods are available as static methods of the `utility` class:
+
+| Method | Description |
 |---|---|
-| Newsletter form | `#wooen-plugin-newsletter` |
-| Email input | `#wooen-input-email-newsletter` |
-| Submit button | `#btn_newsletter` |
+| `utility::wooen_date()` | Converts Gregorian and Jalali dates |
+| `utility::wooen_get_time_ago()` | Formats relative time |
+| `utility::wooen_calculateDiscountPercentage()` | Calculates a product discount percentage |
+| `utility::wooen_get_product_price()` | Outputs a WooCommerce product price |
+| `utility::wooen_get_product_stock_label()` | Outputs an out-of-stock label |
+| `utility::wooen_get_product_discount_label()` | Outputs a discount or special-sale label |
+| `utility::wooen_get_type_notif()` | Returns notification-type icon markup |
+| `utility::wooen_calculator_age()` | Calculates age from a date |
+| `utility::wooen_create_full_name()` | Builds a full name |
 
-The plugin's frontend scripts use these selectors to connect the form to its newsletter functionality.
+### Helper Classes
 
-**Important:** Keep the expected IDs and classes when integrating supported frontend features into your theme.
-
-## SMS Integration
-
-WooForge Engine supports the following SMS gateways:
-
-- Melipayamak
-- SMS.ir
-
-You can configure the supported gateway and its credentials through the plugin settings.
-
-**External services:** SMS functionality relies on third-party providers. Phone numbers and message content may be transmitted to the selected provider when SMS features are used.
-
-## Development
-
-WooForge Engine uses an object-oriented structure with reusable classes, helpers, utilities, and traits.
-
-The project is designed to be extended and integrated into custom WordPress themes.
-
-Bug reports, suggestions, and contributions are welcome. Please open an issue in the repository and provide enough information to reproduce any reported problem.
+| Class | Main methods | Description |
+|---|---|---|
+| `PostView` | `wooen_set_post_view()`, `wooen_get_post_view()` | Tracks and retrieves post views |
+| `ReadPost` | `wooen_read_post_time()` | Estimates post reading time |
+| `PostExcerpt` | `wooen_post_excerpt()`, `wooen_post_excerpt_slider()`, `wooen_message_notices_excerpt_more()` | Truncates excerpts and messages |
+| `GoogleReferer` | `wooen_set_google_referer()`, `wooen_get_google_referer()` | Tracks Google Search referrals |
 
 ## License
 
-WooForge Engine is licensed under the **GNU General Public License v2.0 or later**.
+This plugin is licensed under **GPL-2.0-or-later**.
 
-See the [LICENSE](LICENSE) file for details.
+## Developer
 
-## Author
+**Mahdi Davoodi**  
+GitHub: [@mahdi7800](https://github.com/mahdi7800)  
+Website: [shanulwp.ir](https://shanulwp.ir)
 
-**Mahdi Davoodi**
+---
 
-- GitHub: [@mahdi7800](https://github.com/mahdi7800)
-- Repository: [WooForge Engine](https://github.com/mahdi7800/WooForgeEngine)
+**WooForgeEngine**  
+*Modular functionality for WordPress projects.*
+
 
 ## Support the Project
 
@@ -188,166 +302,264 @@ Your support helps improve the project, maintain existing features, and develop 
 
 ---
 
-# فارسی
-
 ## معرفی
 
-**WooForge Engine** یک افزونه ماژولار و شیءگرا برای وردپرس است که با هدف فراهم‌کردن قابلیت‌های کاربردی و قابل استفاده مجدد برای قالب‌ها و وب‌سایت‌های وردپرسی توسعه داده شده است.
+**WooForgeEngine** یک افزونه ماژولار برای وردپرس است که مجموعه‌ای از قابلیت‌های موردنیاز وب‌سایت را در قالب کلاس‌ها و ابزارهای قابل استفاده مجدد ارائه می‌کند.
 
-این افزونه مجموعه‌ای از امکانات مختلف مانند مدیریت کاربران، قابلیت‌های مبتنی بر AJAX، ابزارهای مدیریت وب‌سایت، سیستم‌های ارتباطی و امکانات مرتبط با ووکامرس را در قالب یک افزونه منظم ارائه می‌دهد.
+این افزونه با رویکرد شی‌گرایی (OOP) توسعه داده شده و بخش‌هایی مانند احراز هویت کاربران، خبرنامه، فرم تماس، مدیریت اسلایدر و بنر، پرسش‌های متداول، علاقه‌مندی محصولات و ابزارهای مرتبط با WooCommerce را پوشش می‌دهد. ارتباط بسیاری از قابلیت‌های سمت کاربر از طریق WordPress AJAX انجام می‌شود و قالب می‌تواند رابط کاربری متناسب با طراحی خود را ارائه کند.
 
-تمرکز WooForge Engine روی منطق و عملکرد است، نه طراحی ظاهری. قالب وردپرس مسئول ساختار HTML، استایل‌های CSS و رابط کاربری است و افزونه وظیفه مدیریت منطق، پردازش درخواست‌ها و تعاملات را بر عهده دارد.
+## امکانات نسخه 2.0.0
 
-## امکانات
+### احراز هویت کاربران
 
-### ۱. مدیریت کاربران
-- ورود کاربران با ایمیل یا نام کاربری
-- ثبت‌نام کاربران
-- بازیابی و تغییر رمز عبور
+- ورود با نام کاربری یا ایمیل و رمز عبور
+- ثبت‌نام کاربر وردپرس
+- بازیابی رمز عبور از طریق ایمیل
+- تغییر رمز عبور با استفاده از توکن بازیابی
 - تولید رمز عبور تصادفی
-- ارسال و اعتبارسنجی کد تأیید پیامکی
-- امکان ثبت‌نام با شماره موبایل
+- امکان استفاده از فرایند ارسال و اعتبارسنجی کد تأیید پیامکی، در صورت فعال‌سازی تنظیمات مربوطه
 
-### ۲. ارتباطات و درخواست‌های AJAX
-- پردازش فرم‌ها با AJAX
-- سیستم فرم تماس با ما
-- عضویت در خبرنامه
-- ارسال ایمیل اطلاع‌رسانی هنگام انتشار مطالب جدید
-- نمایش پیام‌های سفارشی برای پاسخ درخواست‌های AJAX
+### خبرنامه و ارتباط با کاربران
 
-### ۳. مدیریت وب‌سایت
-- مدیریت بنرها
-- مدیریت اسلایدرها
-- مدیریت پرسش‌های متداول (FAQ)
-- تنظیمات مدیریتی افزونه
-- ابزارک‌ها و اعلان‌های پیشخوان وردپرس
+- ثبت ایمیل کاربران در خبرنامه از طریق AJAX
+- بررسی ایمیل‌های تکراری
+- فعال یا غیرفعال کردن اشتراک کاربران
+- وجود Hook برای ارسال ایمیل خبر انتشار نوشته به مشترکان فعال
+- دریافت پیام‌های فرم تماس و ارسال آن‌ها از طریق `wp_mail()`
+- صفحه تنظیمات SMTP و کلاس اختصاصی پیکربندی PHPMailer
 
-### ۴. یکپارچگی با WooCommerce
-- سیستم علاقه‌مندی محصولات
-- محاسبه درصد تخفیف محصولات
-- نمایش سفارشی قیمت محصولات
-- نمایش وضعیت موجودی محصولات
-- نمایش برچسب تخفیف محصولات
+### مدیریت محتوای سایت
 
-### ۵. ابزارهای کاربردی
-- نشان‌گذاری مطالب (Bookmark)
-- پشتیبانی از تاریخ شمسی و میلادی
-- نمایش زمان نسبی انتشار مطالب
+- ایجاد، ویرایش، حذف و دریافت اسلایدرها
+- ایجاد، ویرایش، حذف و دریافت بنرها
+- مدیریت عنوان‌ها و جزئیات پرسش‌های متداول (FAQ)
+- ماژول اعلان‌ها و متدهای دریافت اعلان‌ها
+
+### تعامل کاربران
+
+- افزودن و حذف محصولات از فهرست علاقه‌مندی‌ها (Wishlist)
+- دریافت فهرست علاقه‌مندی‌های کاربر و تعداد آن‌ها
+- نشان‌گذاری نوشته‌ها و ثبت شمارنده نشان‌گذاری
+
+### تنظیمات وب‌سایت
+
+- تنظیمات عمومی افزونه
 - تنظیمات SMTP
-- یکپارچگی با سرویس‌های پیامکی
+- تنظیم اطلاعات تماس و ساعات کاری
+- تنظیم شبکه‌های اجتماعی
+- تنظیمات پیامک و اطلاعات پنل پیامکی
+- تنظیمات فعال‌سازی قابلیت‌هایی مانند خبرنامه و Wishlist
 
-## ساختار و معماری
+### ابزارهای کمکی
 
-WooForge Engine بر اساس معماری شیءگرا و ساختار ماژولار توسعه داده شده است.
+- تبدیل تاریخ میلادی و شمسی
+- نمایش زمان نسبی انتشار محتوا
+- محاسبه زمان تقریبی مطالعه نوشته
+- ثبت و دریافت تعداد بازدید نوشته
+- ثبت و دریافت ورودی‌های ارجاع‌شده از Google Search
+- کوتاه‌سازی خلاصه نوشته‌ها و پیام‌ها
+- تولید نام کاربری، نام نمایشی و توکن
+- محاسبه سن و ساخت نام کامل
 
-هر قابلیت در کلاس‌ها و بخش‌های جداگانه سازمان‌دهی شده تا نگهداری، استفاده مجدد و توسعه کد ساده‌تر باشد.
+### ابزارهای WooCommerce
+
+- محاسبه درصد تخفیف محصول
+- نمایش قیمت محصول
+- نمایش برچسب ناموجود بودن محصول
+- نمایش برچسب تخفیف یا فروش ویژه
+
+> متدهای بخش WooCommerce به فعال بودن WooCommerce و در دسترس بودن کلاس `WC_Product` نیاز دارند.
+
+## ساختار پروژه
+
+ساختار اصلی نسخه فعلی افزونه به شکل زیر است:
 
 ```text
 WooForgeEngine/
-│
+├── CoreWooForgeEngine.php
+├── AutoLoadWooForgeEngine.php
 ├── _inc/
+│   ├── assets/
+│   ├── db/
 │   ├── function/
 │   ├── meta-box/
 │   ├── setting/
 │   ├── theme-setup/
 │   └── widget/
-│
 ├── assets/
 │   ├── admin/
 │   └── front/
-│
 ├── class/
+│   ├── Auth.php
+│   ├── Banner.php
+│   ├── CRUD.php
+│   ├── Email.php
+│   ├── Faq.php
+│   ├── Newsletter.php
+│   ├── Notification.php
+│   ├── SendEmail.php
+│   ├── Slider.php
+│   ├── Sms.php
+│   ├── Validation.php
+│   ├── Wishlist.php
+│   └── nav_walker/
 ├── helper/
+│   ├── GoogleReferer.php
+│   ├── PostExcerpt.php
+│   ├── PostView.php
+│   └── ReadPost.php
 ├── lib/
+│   └── jdf.php
 ├── trait/
+│   ├── LocaleTrait.php
+│   └── SecurityTrait.php
 ├── utility/
-├── view/
-│   ├── admin/
-│   └── front/
-│
-├── AutoLoadWooForgeEngine.php
-└── CoreWooForgeEngine.php
+│   └── utility.php
+└── view/
+    └── admin/
+        ├── setting/
+        └── widget/
 ```
+
+### معماری داخلی
+
+- `CoreWooForgeEngine.php` نقطه شروع افزونه و مسئول تعریف مسیرها، بارگذاری فایل‌ها و ثبت رویدادهای اصلی وردپرس است.
+- `AutoLoadWooForgeEngine.php` کلاس‌های موجود در پوشه‌های `class`، `helper`، `utility` و `trait` را به‌صورت خودکار بارگذاری می‌کند.
+- کلاس انتزاعی `CRUD` ساختار مشترکی برای عملیات مدیریتی ایجاد، ویرایش، حذف و دریافت اطلاعات فراهم می‌کند.
+- `SecurityTrait` و `LocaleTrait` به‌ترتیب برای عملیات مرتبط با امنیت درخواست و تشخیص زبان استفاده می‌شوند.
+- فایل‌های JavaScript سمت کاربر، درخواست‌های AJAX را به `admin-ajax.php` ارسال می‌کنند.
+- فایل‌های رابط مدیریت در پوشه `view/admin` و دارایی‌های CSS و JavaScript در پوشه `assets` قرار دارند.
 
 ## پیش‌نیازها
 
-| پیش‌نیاز | نسخه |
-|---|---|
-| PHP | نسخه 8.0 یا بالاتر |
-| WordPress | نصب وردپرس |
-| WooCommerce | برای استفاده از امکانات اختصاصی ووکامرس |
+- WordPress
+- PHP 8.0 یا بالاتر
+- MySQL یا MariaDB سازگار با نسخه موردنیاز WordPress
+- افزونه WooCommerce فقط برای استفاده از ابزارهای اختصاصی محصولات WooCommerce
+- افزونه PHP `cURL` برای استفاده از ارتباط با سرویس‌های پیامکی
+- افزونه PHP `mbstring` برای استفاده از برخی ابزارهای پردازش متن
 
-**نکته:** برای استفاده از امکانات عمومی افزونه نیازی به نصب ووکامرس نیست. ووکامرس فقط برای قابلیت‌های مرتبط با محصولات و امکانات فروشگاهی مورد نیاز است.
+## نصب
 
-## نصب و راه‌اندازی
-
-۱. مخزن پروژه را دانلود یا Clone کنید.
-
-۲. پوشه‌ای را که فایل `CoreWooForgeEngine.php` در آن قرار دارد پیدا کنید.
-
-۳. پوشه افزونه را در مسیر زیر قرار دهید:
+1. مخزن را دانلود یا Clone کنید.
+2. پوشه `WooForgeEngine` را در مسیر زیر قرار دهید:
 
 ```text
 wp-content/plugins/
 ```
 
-۴. وارد پیشخوان وردپرس شوید.
+3. وارد پیشخوان وردپرس شوید.
+4. از مسیر **Plugins** افزونه **WooForge Engine** را فعال کنید.
+5. هنگام فعال‌سازی، جدول‌های موردنیاز افزونه با استفاده از `dbDelta()` ایجاد می‌شوند.
+6. از بخش تنظیمات افزونه، گزینه‌های موردنیاز پروژه را پیکربندی کنید.
 
-۵. به بخش **افزونه‌ها** بروید.
+## تنظیمات اولیه
 
-۶. افزونه **WooForge Engine** را فعال کنید.
+پس از فعال‌سازی افزونه، بخش تنظیمات آن را در پیشخوان وردپرس باز کنید. بسته به قابلیت‌هایی که استفاده می‌کنید، تنظیمات زیر را انجام دهید:
 
-## یکپارچگی با قالب وردپرس
+- فیلدهای تنظیمات SMTP برای پیکربندی ارسال ایمیل
+- اطلاعات تماس و شبکه‌های اجتماعی
+- تنظیمات خبرنامه و فعال‌سازی آن
+- اطلاعات پنل پیامکی و تنظیمات ثبت‌نام پیامکی
+- تنظیمات عمومی مرتبط با Wishlist و سایر قابلیت‌ها
 
-WooForge Engine برای استفاده در کنار قالب‌های اختصاصی وردپرس طراحی شده است.
+برای ارسال پیامک، اطلاعات سرویس‌دهنده پیامکی باید در تنظیمات قرار گیرد و افزونه PHP `cURL` نیز روی سرور فعال باشد. کلاس `Sms` در سورس فعلی، پنل‌های `melipayamak` و `sms_ir` را پشتیبانی می‌کند.
 
-در این ساختار، قالب مسئول تولید HTML و مدیریت ظاهر رابط کاربری است و افزونه امکانات و عملکرد مورد نیاز را فراهم می‌کند.
+## اتصال به قالب
 
-برای مثال، قالب می‌تواند فرم خبرنامه را با استفاده از شناسه‌ها و کلاس‌های زیر ایجاد کند:
+بخشی از قابلیت‌های Front-End افزونه از طریق HTML و JavaScript قالب به کار گرفته می‌شوند. فایل `assets/front/js/ajax.js` عناصر موردنیاز را با شناسه‌ها و کلاس‌های مشخص پیدا می‌کند و درخواست‌ها را از طریق WordPress AJAX ارسال می‌کند.
 
-| بخش | شناسه یا کلاس |
+اطلاعات AJAX نیز در متغیر JavaScript به نام `ajax` قرار می‌گیرد:
+
+- `ajax.ajaxurl`: آدرس `admin-ajax.php`
+- `ajax._nonce`: مقدار nonce مورد استفاده در درخواست‌ها
+
+### نمونه اتصال فرم خبرنامه
+
+```html
+<form id="wooen-plugin-newsletter">
+    <input
+        type="email"
+        id="wooen-input-email-newsletter"
+        placeholder="Email address"
+        required
+    >
+
+    <button type="submit" id="btn_newsletter">
+        <span>Subscribe</span>
+    </button>
+</form>
+```
+
+برای اتصال فرم تماس با ما نیز شناسه فرم باید `wooen-plugin-contact-us` باشد و فیلدها باید کلاس‌های مورد انتظار فایل JavaScript را داشته باشند:
+
+- `wooen-input-email-contact-us`
+- `wooen-input-name-contact-us`
+- `wooen-input-phone-contact-us`
+- `wooen-input-subject-contact-us`
+- `wooen-input-message-contact-us`
+
+دکمه ارسال فرم تماس با شناسه `wooen-btn-contact-us` شناسایی می‌شود.
+
+**نکته:** در ساختار فعلی، این قابلیت‌ها بر اساس شناسه‌ها و کلاس‌های HTML و درخواست AJAX متصل می‌شوند و برای فرم‌های معرفی‌شده در این بخش به Shortcode متکی نیستند.
+
+## متدهای قابل استفاده در قالب
+
+### دریافت اطلاعات ماژول‌ها
+
+| کلاس | متد | کاربرد |
+|---|---|---|
+| `Banner` | `wooen_get_banner_to_front()` | دریافت سه بنر آخر برای Front-End |
+| `Slider` | `wooen_get_slider_to_front()` | دریافت اطلاعات اسلایدر برای Front-End |
+| `Faq` | `wooen_get_faq_to_front()` | دریافت اطلاعات FAQ |
+| `Wishlist` | `wooen_get_user_wishlist()` | دریافت Wishlist کاربر جاری |
+| `Wishlist` | `wooen_get_user_count_wishlist()` | دریافت تعداد محصولات Wishlist |
+| `Notification` | `wooen_select_front()` | دریافت اعلان‌ها |
+| `Notification` | `wooen_notification_count()` | دریافت تعداد اعلان‌ها |
+
+نمونه دریافت بنرها:
+
+```php
+$banner = new Banner();
+$banners = $banner->wooen_get_banner_to_front();
+```
+
+### ابزارهای عمومی
+
+متدهای زیر به‌صورت استاتیک در کلاس `utility` قرار دارند:
+
+| متد | کاربرد |
 |---|---|
-| فرم خبرنامه | `#wooen-plugin-newsletter` |
-| فیلد ایمیل | `#wooen-input-email-newsletter` |
-| دکمه ارسال | `#btn_newsletter` |
+| `utility::wooen_date()` | تبدیل تاریخ میلادی و شمسی |
+| `utility::wooen_get_time_ago()` | نمایش زمان نسبی |
+| `utility::wooen_calculateDiscountPercentage()` | محاسبه درصد تخفیف |
+| `utility::wooen_get_product_price()` | نمایش قیمت محصول WooCommerce |
+| `utility::wooen_get_product_stock_label()` | نمایش وضعیت ناموجود بودن محصول |
+| `utility::wooen_get_product_discount_label()` | نمایش برچسب تخفیف یا فروش ویژه |
+| `utility::wooen_get_type_notif()` | دریافت HTML آیکون نوع اعلان |
+| `utility::wooen_calculator_age()` | محاسبه سن |
+| `utility::wooen_create_full_name()` | ساخت نام کامل |
 
-اسکریپت‌های سمت کاربر افزونه با استفاده از این شناسه‌ها و کلاس‌ها، فرم را به سیستم خبرنامه متصل می‌کنند.
+### کلاس‌های کمکی
 
-**نکته مهم:** هنگام پیاده‌سازی قابلیت‌های پشتیبانی‌شده در قالب، شناسه‌ها و کلاس‌های مورد انتظار افزونه را تغییر ندهید.
+| کلاس | متدهای مهم | کاربرد |
+|---|---|---|
+| `PostView` | `wooen_set_post_view()`, `wooen_get_post_view()` | ثبت و دریافت بازدید نوشته |
+| `ReadPost` | `wooen_read_post_time()` | محاسبه زمان مطالعه نوشته |
+| `PostExcerpt` | `wooen_post_excerpt()`, `wooen_post_excerpt_slider()`, `wooen_message_notices_excerpt_more()` | کوتاه‌سازی متن |
+| `GoogleReferer` | `wooen_set_google_referer()`, `wooen_get_google_referer()` | شمارش ورودی‌های Google Search |
 
-## یکپارچگی با سرویس پیامکی
+## مجوز
 
-WooForge Engine از درگاه‌های پیامکی زیر پشتیبانی می‌کند:
-
-- ملی پیامک (Melipayamak)
-- SMS.ir
-
-امکان انتخاب سرویس پیامکی و تنظیم اطلاعات اتصال آن از طریق تنظیمات افزونه فراهم شده است.
-
-**سرویس‌های خارجی:** قابلیت‌های پیامکی به سرویس‌دهندگان شخص ثالث وابسته هستند. هنگام استفاده از این قابلیت‌ها، شماره تلفن و محتوای پیام ممکن است به سرویس‌دهنده انتخاب‌شده ارسال شود.
-
-## توسعه و مشارکت
-
-WooForge Engine با استفاده از ساختار شیءگرا و اجزای قابل استفاده مجدد شامل کلاس‌ها، Helperها، Utilityها و Traitها توسعه داده شده است.
-
-این ساختار با هدف توسعه‌پذیری و یکپارچگی بهتر با قالب‌های اختصاصی وردپرس طراحی شده است.
-
-اگر باگ یا مشکلی در افزونه مشاهده کردید، می‌توانید آن را در بخش Issues مخزن GitHub گزارش دهید.
-
-همچنین پیشنهادها و مشارکت‌های توسعه‌دهندگان برای بهبود پروژه استقبال می‌شود.
-
-## مجوز انتشار
-
-این افزونه تحت مجوز **GNU General Public License نسخه 2.0 یا بالاتر** منتشر شده است.
-
-برای اطلاعات بیشتر، فایل [LICENSE](LICENSE) را مطالعه کنید.
+این افزونه تحت مجوز **GPL-2.0-or-later** منتشر می‌شود.
 
 ## توسعه‌دهنده
 
-**Mahdi Davoodi**
+**Mahdi Davoodi**  
+GitHub: [@mahdi7800](https://github.com/mahdi7800)  
+Website: [shanulwp.ir](https://shanulwp.ir)
 
-- گیت‌هاب: [@mahdi7800](https://github.com/mahdi7800)
-- مخزن پروژه: [WooForge Engine](https://github.com/mahdi7800/WooForgeEngine)
+---
 
 ## حمایت از پروژه
 
