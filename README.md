@@ -4,9 +4,9 @@
   <img src="WooForgeEngine-Logo.webp" alt="WooForge Engine Logo" width="220">
 </p>
 
-<p align="center">
 **Version:** 2.0.0  
-**A modular WordPress plugin for reusable website functionality and WooCommerce utilities.*
+<p align="center">
+*A modular WordPress plugin for reusable website functionality and WooCommerce utilities.*
 </p>
 
 <p align="center">
