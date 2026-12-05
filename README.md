@@ -303,6 +303,7 @@ Your support helps improve the project, maintain existing features, and develop 
 
 ---
 
+# فارسی
 ## معرفی
 
 **WooForgeEngine** یک افزونه ماژولار برای وردپرس است که مجموعه‌ای از قابلیت‌های موردنیاز وب‌سایت را در قالب کلاس‌ها و ابزارهای قابل استفاده مجدد ارائه می‌کند.
