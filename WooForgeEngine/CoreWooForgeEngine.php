@@ -46,8 +46,7 @@ Class CoreWooForgeEngine {
     public function register_assets_front() : void {
         require_once WOOEN_PLUGIN_DIR . '_inc/assets/front/wooen-register-assets-front.php';
     }
-    public function register_assets_admin(): void
-    {
+    public function register_assets_admin(): void {
         require_once  WOOEN_PLUGIN_DIR . '_inc/assets/admin/wooen-register-admin-assets.php';
     }
     public function activation_file(): void{
