@@ -3,7 +3,7 @@
  * Plugin Name:       WooForge Engine
  * Plugin URI:        https://github.com/mahdi7800/WooForgeEngine
  * Description:       A powerful and extensible WordPress plugin that brings essential website functionality, user management, AJAX-driven interactions, and WooCommerce integration together in one modular solution.
- * Version:           1.0.0
+ * Version:           2.0.0
  * Author:            Mahdi Davoodi
  * Author URI:        https://github.com/mahdi7800
  * License:           GPL-2.0-or-later
