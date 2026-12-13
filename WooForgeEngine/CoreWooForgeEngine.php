@@ -38,6 +38,7 @@ Class CoreWooForgeEngine {
         include_once WOOEN_PLUGIN_DIR . 'lib/jdf.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/meta-box/wooen-meta-box.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/function/wooen-contact-us.php';
+        include_once WOOEN_PLUGIN_DIR . '_inc/function/wooen-social-media-front.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/function/wooen-bookmark-posts.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/widget/widget-plugin.php';
         include_once WOOEN_PLUGIN_DIR . '_inc/setting/add-menu-setting.php';
