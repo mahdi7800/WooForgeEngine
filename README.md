@@ -296,7 +296,7 @@ If you find WooForge Engine useful, consider supporting its development.
 Your support helps improve the project, maintain existing features, and develop new functionality.
 
 <p align="center">
-  <a href="https://daramet.com/d_mahdi47?webintent&donate=600000&message=thanks">
+  <a href="https://daramet.com/d_mahdi47?webintent&donate=800000&message=thanks">
     <strong>❤️ Support WooForge Engine</strong>
   </a>
 </p>
@@ -570,7 +570,7 @@ Website: [shanulwp.ir](https://shanulwp.ir)
 حمایت شما به نگهداری پروژه، توسعه قابلیت‌های جدید و بهبود امکانات فعلی کمک می‌کند.
 
 <p align="center">
-  <a href="https://daramet.com/d_mahdi47?webintent&donate=600000&message=thanks">
+  <a href="https://daramet.com/d_mahdi47?webintent&donate=800000&message=thanks">
     <strong>❤️ حمایت مالی از WooForge Engine</strong>
   </a>
 </p>
@@ -580,6 +580,9 @@ Website: [shanulwp.ir](https://shanulwp.ir)
 <p align="center">
   **WooForge Engine**
   <br>
+
+
+  
   <sub>Modular functionality. Cleaner WordPress development.</sub>
   <br>
   <sub>قابلیت‌های ماژولار، توسعه تمیزتر وردپرس</sub>
